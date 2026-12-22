@@ -59,6 +59,12 @@ h.api.config.set{ http = { allow_cidrs = { "127.0.0.1/32" } } }
 
 MCP HTTP servers are reached at the URL the config author wrote, because only the config can attach them.
 
+## Hosted server-side tools
+
+`server_tools` on a Responses API provider (for example `{ "x_search", "web_search" }`) asks the **provider** to run those tools on **its own servers**. Clanker never executes anything locally for them: there is no local tool, no shell and no file access behind a hosted call. The transcript line (`◆ server · ...`) is display only, recorded as a `server_tool.call` event. These calls never appear in `tool_calls` and are never sent back to the model as local function calls on later turns. The `server_tool_call` hook can only change how a call is displayed; it cannot cancel one, because the provider already ran it.
+
+Hosted searches happen under your provider account, so the provider sees the queries and results. Turn them off by removing them from `server_tools`; `/tools off` and `--no-tools` only disable local tools.
+
 ## Files are opt-in
 
 `h.api.fs` raises until the config calls `h.api.fs.allow{ roots = {...} }`. Access is read-only unless `write = true`. Every path is canonicalised and must be inside a root. No shipped tool reads or writes files; the model gets file access only through tools you write (see [Config Cookbook](Config-Cookbook), recipe 5).

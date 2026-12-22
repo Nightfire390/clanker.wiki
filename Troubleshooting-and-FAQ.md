@@ -16,7 +16,7 @@ Sign in with ChatGPT requires an eligible **paid** plan (Go, Plus, Pro or Busine
 
 ## Grok returns HTTP 426: "Grok CLI version is outdated"
 
-The unofficial Grok sign-in talks to `cli-chat-proxy.grok.com` using the public Grok CLI OAuth client. xAI can raise a minimum client-version gate, and requests without an accepted `x-grok-client-version` header are then rejected with HTTP 426. Clanker 1.0.0 does not send that header by default. Provider `headers` are added to requests, so you can supply a currently accepted version yourself:
+The unofficial Grok sign-in talks to `cli-chat-proxy.grok.com` using the public Grok CLI OAuth client. xAI can raise a minimum client-version gate, and requests without an accepted `x-grok-client-version` header are then rejected with HTTP 426. Clanker does not send that header by default (checked in 1.1.0). Provider `headers` are added to requests, so you can supply a currently accepted version yourself:
 
 ```lua
 require("clanker.defaults").setup()
@@ -86,6 +86,16 @@ If Clanker keeps starting with another model, a saved `/model` choice is winning
 - Open the original conversation with `/resume` or `/sessions` to read the reply. `/schedules` lists pending schedules; Del cancels one.
 - A schedule whose handler is no longer registered is an *orphan*: kept, logged once, and fired when a config registers the handler again.
 - One process should own a data directory: two Clanker processes on the same data directory may both fire a schedule.
+
+## Grok or ChatGPT never shows a `◆ server · ...` line
+
+- `server_tools` only **offers** the hosted tools; the line appears only on turns where the model actually runs one. Ask something that needs fresh information.
+- The provider must use the Responses API (`openai-responses`, ChatGPT or Grok sign-in). `server_tools` on other provider kinds is a config error.
+- Check that the lines are not hidden: `text.server_tool = false`, or a `server_tool_call` hook returning `{ hidden = true }`.
+- `/tools off` does not affect hosted tools; it only turns off local tools. To stop hosted tools, remove them from `server_tools`.
+- If a local tool with the same name seems unused on that provider (for example your SearXNG `web_search`), that is expected: the hosted tool takes precedence and the local one is left out of requests to that provider.
+
+See [Quickstart and Providers](Quickstart-and-Providers).
 
 ## Windows: where is my config?
 

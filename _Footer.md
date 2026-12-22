@@ -1,1 +1,1 @@
-Clanker · [Repository](https://github.com/Nightfire390/clanker) · [Lua API reference](https://github.com/Nightfire390/clanker/blob/master/docs/API.md) · [Issues](https://github.com/Nightfire390/clanker/issues) · GPL-3.0-or-later
+Clanker v1.1.0 · [Repository](https://github.com/Nightfire390/clanker) · [Lua API reference](https://github.com/Nightfire390/clanker/blob/master/docs/API.md) · [Issues](https://github.com/Nightfire390/clanker/issues) · GPL-3.0-or-later

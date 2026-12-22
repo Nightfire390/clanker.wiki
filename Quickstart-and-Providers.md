@@ -153,7 +153,73 @@ xAI has no public third-party OAuth program, so Clanker's Grok sign-in is **unof
 - If xAI answers **HTTP 426** ("Grok CLI version is outdated"), see [Troubleshooting](Troubleshooting-and-FAQ).
 - Free Grok accounts have had a limited allowance (on the order of 500K tokens per 24 hours); xAI sets and changes these limits, and Clanker does not control them.
 
-## 5. Choosing the starting model: `default_model`
+## 5. Hosted server tools (`server_tools`, v1.1.0)
+
+Providers that use the Responses API (`kind = "openai-responses"`, including ChatGPT and Grok sign-in) can ask the provider to run **hosted tools on its own servers**. List them in `server_tools`:
+
+```lua
+require("clanker.defaults").setup()
+
+h.api.config.set{
+  providers = {
+    grok = {
+      kind = "openai-responses",
+      auth = "grok-oauth",
+      unofficial = true,
+      default_model = "grok-4.7",
+      models = { "grok-4.7", "grok-4" },
+      server_tools = { "x_search", "web_search" },
+    },
+    -- The built-in ChatGPT provider can use web_search too:
+    chatgpt = { server_tools = { "web_search" } },
+  },
+}
+```
+
+- **What gets sent.** Every request to that provider includes one hosted descriptor per entry (for example `{ "type": "x_search" }`), after your local tools. `x_search` (real-time X/Twitter search) is xAI/Grok only; `web_search` works on Grok and on OpenAI / ChatGPT Responses. Whether a hosted tool is available depends on the provider, model and plan.
+- **Nothing runs locally.** The provider tells the model the tools exist, runs them on its servers when the model asks, and streams back the final answer. You do not write a Lua tool for them. Listing a tool only offers it; it runs only when the model decides to use it.
+- **Name collisions.** If a local Lua/MCP tool has the same name as a hosted tool (for example the built-in `web_search`), the hosted tool wins for that provider: the local one is left out of the request, because xAI rejects duplicate tool definitions. Other local tools are sent as usual. `/tools list` shows your local tools.
+- **Tools off.** `/tools off`, `--no-tools` and `model.request{ tools = false }` only turn off **local** tools; hosted tools are still sent. To stop using them, remove them from `server_tools`. Lists replace on merge, so `server_tools = { "x_search" }` keeps only `x_search`.
+- **Config errors.** Entries are trimmed and duplicates dropped. A blank entry, or `server_tools` on a provider that does not use the Responses API (`openai`, `anthropic`, `gemini`), is a config error.
+
+### Seeing and customising server-side tool calls
+
+When the provider actually runs a hosted tool, the transcript shows it live, separate from local tool calls (`⚙ name(...)`):
+
+```text
+  ◆ server · web_search (rust news) · completed
+  ◆ server · x_keyword_search ({"query":"rust"}) · in_progress
+```
+
+A running call is italic with `in_progress` and updates in place when it finishes; `failed` or `interrupted` calls use the `error` colour. The lines use the `server_tool` theme role, and `glyphs = "ascii"` turns ◆ into `*`. These calls are display only: they never run a local tool and are never sent back to the model as local tool calls.
+
+| Knob | Default | Does |
+|---|---|---|
+| `theme.server_tool` | light blue (orange in the built-in dark themes) | colour of these lines; themes that omit it keep the default |
+| `text.server_tool` | `"◆ {label} · {name}{args} · {status}"` | line template, or `false` to hide these lines |
+| `text.server_tool_label` | `"server"` | the `{label}` text |
+| `server_tool_call` hook | — | rewrite or hide individual calls |
+
+Template placeholders: `{icon}` (◆), `{label}`, `{name}`, `{args}` (` (summary)` when the stream reported a query or input, otherwise empty), `{summary}`, `{status}` and `{kind}` (the raw item type, e.g. `custom_tool_call`).
+
+The `server_tool_call` hook receives `{id, name, kind, summary, status, phase, run?}` when a hosted tool starts, reports its input or finishes (`phase` is `start`, `update` or `done`). Return a string or `{ display = "..." }` to replace the line, or `{ hidden = true }` to hide that call. It cannot cancel anything, because the provider already ran the tool.
+
+```lua
+h.api.ui.theme("mine", { extends = "tokyonight", server_tool = "#7dcfff" })
+h.api.ui.set_theme("mine")
+h.api.ui.set_option("text.server_tool_label", "hosted")
+h.api.ui.set_option("text.server_tool", "[{label}] {name}{args} · {status}")
+
+h.api.hook.on("server_tool_call", function(ev)
+  if ev.name == "x_keyword_search" then
+    return { display = "searched X" .. (ev.summary ~= "" and (": " .. ev.summary) or "") }
+  end
+end)
+```
+
+A full recipe is in the [Config Cookbook](Config-Cookbook) (recipe 7). `h.api.model.request` also returns the hosted calls of a response in `server_tool_calls`.
+
+## 6. Choosing the starting model: `default_model`
 
 `default_model` is a **model spec**:
 

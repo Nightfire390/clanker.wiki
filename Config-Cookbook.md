@@ -1,6 +1,6 @@
 # Config Cookbook
 
-Copy-pasteable `init.lua` recipes for Clanker 1.0.0. Each recipe is a complete config: save it as your `init.lua` (see [Quickstart and Providers](Quickstart-and-Providers) for the path on each platform) or try it with `clanker --config recipe.lua`. Check any config without opening the TUI:
+Copy-pasteable `init.lua` recipes for Clanker 1.1.0. Each recipe is a complete config: save it as your `init.lua` (see [Quickstart and Providers](Quickstart-and-Providers) for the path on each platform) or try it with `clanker --config recipe.lua`. Check any config without opening the TUI:
 
 ```bash
 clanker --check-config --config recipe.lua
@@ -416,3 +416,50 @@ api.ui.command{ name = "whoami", description = "Show subscription sign-in status
 ```
 
 Switch any time with `/model` (F2 picker), `/model grok/grok-4.7`, `/provider gemini`, or start with `clanker -m ollama/qwen2.5`. A local server usually ignores the key, but if it insists on an `Authorization` header, set `OLLAMA_KEY` to any non-empty value.
+
+## Recipe 7: Grok with hosted `x_search`, shown your way
+
+Let Grok search X and the web on its own servers, and style the server-side tool calls so they stand out from your local tool calls. Sign in first with `clanker auth login grok --unofficial`.
+
+```lua
+require("clanker.defaults").setup()
+
+h.api.config.set{
+  providers = {
+    grok = {
+      kind = "openai-responses",
+      auth = "grok-oauth",
+      unofficial = true,
+      default_model = "grok-4.7",
+      models = { "grok-4.7", "grok-4" },
+      server_tools = { "x_search", "web_search" },   -- run by xAI, never locally
+    },
+  },
+  default_model = "grok/grok-4.7",
+}
+
+-- Colour for hosted calls (local tool calls keep the theme's "tool" colour).
+h.api.ui.theme("grok-hosted", { extends = "tokyonight", server_tool = "#ff9e64" })
+h.api.ui.set_theme("grok-hosted")
+
+-- Line layout: default is "◆ {label} · {name}{args} · {status}".
+h.api.ui.set_option("text.server_tool_label", "xAI")
+h.api.ui.set_option("text.server_tool", "{icon} [{label}] {name}{args} · {status}")
+
+-- Per call: rename X searches, hide image generation progress.
+h.api.hook.on("server_tool_call", function(ev)
+  if ev.name == "image_generation" and ev.phase ~= "done" then
+    return { hidden = true }
+  end
+  if ev.name == "x_keyword_search" or ev.name == "x_search" then
+    local q = ev.summary ~= "" and (": " .. ev.summary) or ""
+    return "𝕏 searched X on xAI's servers" .. q .. " · " .. ev.status
+  end
+  return nil   -- keep the template line
+end)
+```
+
+- Hosted tools are offered on every request, but a line only appears when Grok actually runs one. It shows `in_progress` in italics while it runs and updates in place when it finishes.
+- If you also have a local tool with the same name (the built-in `web_search`), the hosted tool wins for this provider and the local one is left out of Grok requests. `/tools off` and `--no-tools` only affect local tools.
+- `text.server_tool = false` hides all server-side tool calls. Placeholders: `{icon}`, `{label}`, `{name}`, `{args}`, `{summary}`, `{status}`, `{kind}`. The hook can also return `{ display = "..." }` instead of a string.
+- See [Quickstart and Providers](Quickstart-and-Providers) for the details.
