@@ -16,7 +16,7 @@ Sign in with ChatGPT requires an eligible **paid** plan (Go, Plus, Pro or Busine
 
 ## Grok returns HTTP 426: "Grok CLI version is outdated"
 
-The unofficial Grok sign-in talks to `cli-chat-proxy.grok.com` using the public Grok CLI OAuth client. xAI can raise a minimum client-version gate, and requests without an accepted `x-grok-client-version` header are then rejected with HTTP 426. Clanker does not send that header by default (checked in 1.1.0). Provider `headers` are added to requests, so you can supply a currently accepted version yourself:
+The unofficial Grok sign-in talks to `cli-chat-proxy.grok.com` using the public Grok CLI OAuth client. xAI can raise a minimum client-version gate, and requests without an accepted `x-grok-client-version` header are then rejected with HTTP 426. Clanker does not send that header by default. Provider `headers` are added to requests, so you can supply a currently accepted version yourself:
 
 ```lua
 require("clanker.defaults").setup()

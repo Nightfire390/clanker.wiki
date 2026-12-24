@@ -218,6 +218,6 @@ h.api.ui.set_option("text.badges", { normal = "NORM", insert = "INS", recording 
 
 `text.badges` keys: `normal`, `insert`, `visual`, `v_line`, `v_block`, `command`, `search`, `transcript`, `t_visual`, `t_v_line`, `t_v_block`, `recording`, `pane`. With the defaults you can pass them as `setup{ text = { welcome = "...", badges = {...} } }`.
 
-Hosted server-side tool calls (v1.1.0) are drawn with `text.server_tool` (default `"◆ {label} · {name}{args} · {status}"`, or `false` to hide) and `text.server_tool_label` (default `"server"`); see [Quickstart and Providers](Quickstart-and-Providers).
+Hosted server-side tool calls (added in v1.1) are drawn with `text.server_tool` (default `"◆ {label} · {name}{args} · {status}"`, or `false` to hide) and `text.server_tool_label` (default `"server"`); see [Quickstart and Providers](Quickstart-and-Providers).
 
 Other look options: `border` (`rounded`, `plain`, `double`, `thick`, `ascii`, `none`), `glyphs` (`unicode`/`ascii`), `leader`, `timeoutlen`, `vim.start_mode`.

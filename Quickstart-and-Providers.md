@@ -153,7 +153,7 @@ xAI has no public third-party OAuth program, so Clanker's Grok sign-in is **unof
 - If xAI answers **HTTP 426** ("Grok CLI version is outdated"), see [Troubleshooting](Troubleshooting-and-FAQ).
 - Free Grok accounts have had a limited allowance (on the order of 500K tokens per 24 hours); xAI sets and changes these limits, and Clanker does not control them.
 
-## 5. Hosted server tools (`server_tools`, v1.1.0)
+## 5. Hosted server tools (`server_tools`, added in v1.1)
 
 Providers that use the Responses API (`kind = "openai-responses"`, including ChatGPT and Grok sign-in) can ask the provider to run **hosted tools on its own servers**. List them in `server_tools`:
 

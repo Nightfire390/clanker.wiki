@@ -1,6 +1,6 @@
 # Clanker
 
-*This wiki covers Clanker v1.1.0.*
+*See [Releases](https://github.com/Nightfire390/clanker/releases) for the latest version and release notes.*
 
 **Clanker** is a bring-your-own-key terminal chat app and agent harness, written in **pure safe Rust**. It streams from OpenAI-compatible, OpenAI Responses, Anthropic and Gemini providers (with API keys or Rust-managed subscription OAuth), can ask Responses API providers to run hosted tools such as `x_search` on their own servers, runs a sandboxed **Luau** config that you can change while it runs, speaks MCP as a client and a server, and gives you a keyboard-first, **Neovim-style TUI**.
 

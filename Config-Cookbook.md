@@ -1,6 +1,6 @@
 # Config Cookbook
 
-Copy-pasteable `init.lua` recipes for Clanker 1.1.0. Each recipe is a complete config: save it as your `init.lua` (see [Quickstart and Providers](Quickstart-and-Providers) for the path on each platform) or try it with `clanker --config recipe.lua`. Check any config without opening the TUI:
+Copy-pasteable `init.lua` recipes for Clanker. Each recipe is a complete config: save it as your `init.lua` (see [Quickstart and Providers](Quickstart-and-Providers) for the path on each platform) or try it with `clanker --config recipe.lua`. Check any config without opening the TUI:
 
 ```bash
 clanker --check-config --config recipe.lua
